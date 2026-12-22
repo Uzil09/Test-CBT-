@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrepCBT — University CBT Practice</title>
+<style>
+:root{
+  --green:#0b7a3e; --green-d:#085c2f; --green-l:#e6f4ec;
+  --red:#c0392b; --amber:#e67e22; --blue:#1a5fa8;
+  --ink:#1c2530; --mut:#6b7684; --line:#e3e8ee;
+  --bg:#f4f6f9; --card:#ffffff; --shadow:0 2px 10px rgba(16,42,67,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header.top{background:linear-gradient(135deg,var(--green),var(--green-d));color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo .mark{background:#fff;color:var(--green);border-radius:8px;padding:2px 9px;font-weight:900}
+.topnav{display:flex;gap:8px}
+.btn{border:none;border-radius:8px;padding:9px 16px;font-size:.9rem;font-weight:600;cursor:pointer;transition:.15s}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-d)}
+.btn-ghost{background:rgba(255,255,255,.15);color:#fff}.btn-ghost:hover{background:rgba(255,255,255,.28)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{filter:brightness(1.1)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{filter:brightness(1.1)}
+.btn-gray{background:#e9edf1;color:var(--ink)}.btn-gray:hover{background:#dde3e9}
+.btn-outline{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn-outline:hover{background:var(--green-l)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px}
+h2.title{font-size:1.35rem;margin-bottom:4px}
+p.sub{color:var(--mut);font-size:.92rem;margin-bottom:18px}
+/* Home */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:20px}
+.course-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);cursor:pointer;transition:.18s;position:relative}
+.course-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(16,42,67,.13)}
+.course-code{display:inline-block;background:var(--green-l);color:var(--green-d);font-weight:800;font-size:.78rem;padding:3px 10px;border-radius:20px;letter-spacing:.5px}
+.course-card h3{margin:10px 0 4px;font-size:1.12rem}
+.course-card p{color:var(--mut);font-size:.85rem}
+.course-meta{display:flex;gap:12px;margin-top:12px;font-size:.8rem;color:var(--mut);flex-wrap:wrap}
+.last-score{margin-top:10px;font-size:.82rem;font-weight:700;color:var(--blue)}
+.del-btn{position:absolute;top:10px;right:10px;border:none;background:#fdecea;color:var(--red);border-radius:6px;padding:3px 9px;cursor:pointer;font-size:.75rem;font-weight:700}
+.add-card{border:2px dashed var(--green);background:var(--green-l);display:flex;align-items:center;justify-content:center;min-height:150px;font-weight:700;color:var(--green-d);font-size:1rem}
+/* Setup */
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:640px){.mode-row{grid-template-columns:1fr}}
+.mode-opt{border:2px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.15s}
+.mode-opt:hover{border-color:var(--green)}
+.mode-opt.sel{border-color:var(--green);background:var(--green-l)}
+.mode-opt h4{margin-bottom:4px}
+.mode-opt p{color:var(--mut);font-size:.83rem}
+/* Exam */
+.exam-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.timer{font-size:1.5rem;font-weight:800;background:var(--ink);color:#fff;padding:8px 20px;border-radius:10px;font-variant-numeric:tabular-nums}
+.timer.low{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.exam-body{display:grid;grid-template-columns:1fr 250px;gap:18px}
+@media(max-width:820px){.exam-body{grid-template-columns:1fr}}
+.q-text{font-size:1.08rem;line-height:1.55;margin-bottom:18px;white-space:pre-wrap}
+.opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.13s}
+.opt:hover{border-color:var(--green);background:var(--green-l)}
+.opt.sel{border-color:var(--green);background:var(--green-l);font-weight:600}
+.opt.correct{border-color:var(--green);background:#d5efdf}
+.opt.wrong{border-color:var(--red);background:#fbe4e1}
+.opt .key{width:30px;height:30px;min-width:30px;border-radius:50%;background:#e9edf1;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+.opt.sel .key,.opt.correct .key{background:var(--green);color:#fff}
+.opt.wrong .key{background:var(--red);color:#fff}
+.exam-nav{display:flex;justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:10px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+.pal{aspect-ratio:1;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.82rem;background:#e9edf1;color:var(--ink)}
+.pal.ans{background:var(--green);color:#fff}
+.pal.cur{outline:3px solid var(--blue);outline-offset:1px}
+.pal.flag{box-shadow:inset 0 0 0 3px var(--amber)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--mut);margin-top:12px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
+.explain-box{background:var(--green-l);border-left:4px solid var(--green);border-radius:8px;padding:14px;margin-top:14px;font-size:.9rem;line-height:1.55}
+.explain-box ol{margin:8px 0 0 18px}
+.kbd-hint{font-size:.75rem;color:var(--mut);margin-top:10px}
+.kbd-hint kbd{background:#e9edf1;border-radius:4px;padding:1px 6px;font-family:inherit;border:1px solid #ccd4dc}
+/* Results */
+.score-big{font-size:3.2rem;font-weight:900;color:var(--green)}
+.topic-bar{margin-bottom:10px}
+.topic-bar .lbl{display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:3px}
+.track{height:9px;background:#e9edf1;border-radius:6px;overflow:hidden}
+.fill{height:100%;border-radius:6px}
+/* Review */
+.review-item{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.review-item .st{font-weight:800;font-size:.8rem;padding:2px 8px;border-radius:12px}
+.st.ok{background:#d5efdf;color:var(--green-d)}.st.bad{background:#fbe4e1;color:var(--red)}.st.skip{background:#fdf0e0;color:var(--amber)}
+/* AI */
+.ai-wrap{display:grid;grid-template-columns:320px 1fr;gap:18px}
+@media(max-width:820px){.ai-wrap{grid-template-columns:1fr}}
+.chat-log{height:430px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfbfc;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:.9rem;line-height:1.5;white-space:pre-wrap}
+.msg.ai{background:var(--green-l);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--green);color:var(--green-d);background:#fff;border-radius:20px;padding:6px 13px;font-size:.8rem;font-weight:600;cursor:pointer}
+.chip:hover{background:var(--green-l)}
+.chat-input{display:flex;gap:8px;margin-top:10px}
+.chat-input input{flex:1;border:1.5px solid var(--line);border-radius:8px;padding:10px 13px;font-size:.9rem}
+.practice-q{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+/* Forms */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.82rem;font-weight:700;margin-bottom:5px;color:#39434f}
+.field input,.field textarea,.field select{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.9rem;font-family:inherit}
+.field textarea{min-height:70px;resize:vertical}
+.qrow{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:#fbfbfc}
+.qrow-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:.85rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.two-col{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 22px;border-radius:10px;font-size:.88rem;font-weight:600;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px}
+.notice{background:#fdf0e0;border:1px solid #f5c877;color:#7a4b08;border-radius:10px;padding:12px 14px;font-size:.85rem;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo" onclick="go('home')"><span class="mark">P</span>PrepCBT <span style="font-weight:400;font-size:.8rem;opacity:.85">University Edition</span></div>
+  <nav class="topnav">
+    <button class="btn btn-ghost" onclick="go('home')">Home</button>
+    <button class="btn btn-ghost" onclick="go('addCourse')">+ Add Course</button>
+    <button class="btn btn-ghost" onclick="openAI()">AI Assistant</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= HOME ================= -->
+<section id="screen-home">
+  <h2 class="title">My Courses</h2>
+  <p class="sub">Pick a course to start a CBT test. Timed mode mimics the real exam hall; Practice mode gives instant feedback with solutions.</p>
+  <div class="notice">Keyboard shortcuts in the exam: <b>A–D</b> select option · <b>N</b> next · <b>P</b> previous · <b>F</b> flag · <b>S</b> submit. Your progress auto-saves — a crash won't kill your test.</div>
+  <div class="course-grid" id="courseGrid"></div>
+</section>
+
+<!-- ================= SETUP ================= -->
+<section id="screen-setup" class="hidden">
+  <h2 class="title" id="setupTitle">Exam Setup</h2>
+  <p class="sub" id="setupSub"></p>
+  <div class="card">
+    <div class="mode-row">
+      <div class="mode-opt sel" id="modeTimed" onclick="pickMode('timed')">
+        <h4>Timed Exam Mode</h4>
+        <p>Strict countdown, answers locked per question palette, auto-submit at zero. Just like the real CBT hall.</p>
+      </div>
+      <div class="mode-opt" id="modePractice" onclick="pickMode('practice')">
+        <h4>Practice / Study Mode</h4>
+        <p>No timer. Get instant marking and a step-by-step solution after every answer.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-green" onclick="startExam()">Start Test</button>
+      <button class="btn btn-gray" onclick="go('home')">Back</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXAM ================= -->
+<section id="screen-exam" class="hidden">
+  <div class="exam-top">
+    <div>
+      <b id="examCourseName"></b><br>
+      <span style="font-size:.8rem;color:var(--mut)" id="examModeLbl"></span>
+    </div>
+    <div class="timer" id="timerBox">00:00</div>
+  </div>
+  <div class="exam-body">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-weight:700" id="qCounter">Question 1 of 1</span>
+        <button class="btn btn-gray" style="font-size:.78rem;padding:5px 12px" id="flagBtn" onclick="toggleFlag()">Flag question</button>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div id="optBox"></div>
+      <div class="explain-box hidden" id="explainBox"></div>
+      <div class="exam-nav">
+        <button class="btn btn-gray" onclick="navQ(-1)">Previous</button>
+        <button class="btn btn-blue" id="nextBtn" onclick="navQ(1)">Next</button>
+      </div>
+      <p class="kbd-hint">Press <kbd>A</kbd>–<kbd>D</kbd> to choose · <kbd>N</kbd> next · <kbd>P</kbd> previous · <kbd>F</kbd> flag · <kbd>S</kbd> submit</p>
+    </div>
+    <div class="card">
+      <b>Question Palette</b>
+      <div class="palette" id="palette"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--green)"></span>Answered</span>
+        <span><span class="dot" style="background:#e9edf1"></span>Unanswered</span>
+        <span><span class="dot" style="background:#fff;border:2px solid var(--amber)"></span>Flagged</span>
+      </div>
+      <button class="btn btn-red" style="width:100%;margin-top:16px" onclick="confirmSubmit()">Submit Test (S)</button>
+      <button class="btn btn-gray" style="width:100%;margin-top:8px" onclick="quitExam()">Quit (progress is saved)</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section id="screen-result" class="hidden">
+  <h2 class="title">Test Result</h2>
+  <p class="sub" id="resultSub"></p>
+  <div class="card" style="display:flex;gap:28px;flex-wrap:wrap;align-items:center">
+    <div style="text-align:center">
+      <div class="score-big" id="scorePct">0%</div>
+      <div style="font-weight:700" id="scoreFrac"></div>
+      <div style="font-size:.85rem;color:var(--mut)" id="gradeLbl"></div>
+    </div>
+    <div style="flex:1;min-width:250px" id="topicBars"></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-green" onclick="openAI()">Open AI Study Assistant</button>
+    <button class="btn btn-blue" onclick="openReview()">Review Answers</button>
+    <button class="btn btn-outline" onclick="retake()">Retake Test</button>
+    <button class="btn btn-gray" onclick="go('home')">Home</button>
+  </div>
+</section>
+
+<!-- ================= REVIEW ================= -->
+<section id="screen-review" class="hidden">
+  <h2 class="title">Answer Review</h2>
+  <p class="sub">Every question with the correct answer and full working.</p>
+  <div id="reviewList"></div>
+  <div class="toolbar">
+    <button class="btn btn-green" onclick="openAI()">Ask AI about these mistakes</button>
+    <button class="btn btn-gray" onclick="go('result')">Back to Result</button>
+  </div>
+</section>
+
+<!-- ================= AI ASSISTANT ================= -->
+<section id="screen-ai" class="hidden">
+  <h2 class="title">PrepAI — Your Study Coach</h2>
+  <p class="sub">Diagnoses your weak topics, explains any question step-by-step, and generates fresh practice questions on demand.</p>
+  <div class="ai-wrap">
+    <div>
+      <div class="card" id="diagCard">
+        <b>Weakness Diagnosis</b>
+        <p style="font-size:.83rem;color:var(--mut);margin:6px 0 12px">Take a test first for a personal diagnosis, or ask me anything below.</p>
+        <div id="diagBody"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chips" id="chipRow"></div>
+      <div class="chat-input">
+        <input id="chatInput" placeholder='Try: "explain question 3" · "practice limits" · "summary" · "tips"' onkeydown="if(event.key===\'Enter\')sendChat()">
+        <button class="btn btn-green" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ADD COURSE ================= -->
+<section id="screen-addCourse" class="hidden">
+  <h2 class="title">Add a New Course (or Add Questions to an Existing One)</h2>
+  <p class="sub">Courses and questions are saved in your browser (localStorage) — no server needed. You can also import questions in bulk as JSON.</p>
+  <div class="card">
+    <div class="two-col">
+      <div class="field"><label>Course code (e.g. PHY 101)</label><input id="cCode" placeholder="PHY 101"></div>
+      <div class="field"><label>Course title</label><input id="cTitle" placeholder="General Physics I"></div>
+    </div>
+    <div class="two-col">
+      <div class="field"><label>Exam duration (minutes)</label><input id="cMins" type="number" value="30" min="1"></div>
+      <div class="field"><label>Or append questions to an existing course</label>
+        <select id="appendTo"><option value="">— Create new course —</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Description (optional)</label><input id="cDesc" placeholder="Topics covered, lecturer, textbook..."></div>
+
+    <b style="font-size:.9rem">Questions</b> <span style="font-size:.78rem;color:var(--mut)">(answer = A–D · steps: separate each step with a semicolon ;)</span>
+    <div id="qRows" style="margin-top:10px"></div>
+    <div class="toolbar">
+      <button class="btn btn-blue" onclick="addQRow()">+ Add Question</button>
+      <button class="btn btn-green" onclick="saveCourse()">Save Course</button>
+      <button class="btn btn-gray" onclick="go('home')">Cancel</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <b>Bulk import (JSON)</b>
+    <p style="font-size:.83rem;color:var(--mut);margin:6px 0 10px">Paste an array of question objects, or a full course object. Format:
+    <code style="background:#eef2f6;padding:2px 6px;border-radius:4px">[{ "q": "...", "options": ["...","...","...","..."], "answer": 0, "topic": "Limits", "explanation": "...", "steps": ["step 1","step 2"] }]</code> — "answer" is the index 0–3 (A=0).</p>
+    <div class="field"><textarea id="jsonImport" placeholder='Paste JSON here...'></textarea></div>
+    <div class="toolbar">
+      <button class="btn btn-blue" onclick="importJSON()">Import JSON</button>
+      <button class="btn btn-gray" onclick="dlSample()">Download sample JSON</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <b>Manage courses</b>
+    <div id="manageList" style="margin-top:10px"></div>
+  </div>
+</section>
+
+</main>
+<footer>PrepCBT · built for practice · all data stays on this device</footer>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+/* ================= STORAGE ================= */
+const LS_COURSES='prepcbt_courses_v1', LS_HIST='prepcbt_history_v1', LS_LAST='prepcbt_lastresult_v1';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+/* ================= DEFAULT CONTENT: MTH 101 ================= */
+const MTH101={id:'mth101',code:'MTH 101',title:'Elementary Mathematics I',mins:15,
+desc:'Sets, logarithms, functions, limits, differentiation, integration, trigonometry, sequences.',
+questions:[
+{topic:'Sets',q:'If A = {1, 2, 3, 4} and B = {2, 4, 6, 8}, find A ∩ B.',
+ options:['{2, 4}','{1, 2, 3, 4, 6, 8}','{1, 3, 6, 8}','{2, 4, 6}'],answer:0,
+ explanation:'A ∩ B is the set of elements common to BOTH A and B.',
+ steps:['List the elements of A: 1, 2, 3, 4.','List the elements of B: 2, 4, 6, 8.','Pick only the elements that appear in both lists: 2 and 4.','Therefore A ∩ B = {2, 4}.']},
+{topic:'Sets',q:'In a class of 40 students, 25 offer Mathematics and 20 offer Physics. If 8 students offer both subjects, how many offer Mathematics or Physics or both?',
+ options:['37','45','33','32'],answer:0,
+ explanation:'Use the inclusion–exclusion principle: n(M ∪ P) = n(M) + n(P) − n(M ∩ P).',
+ steps:['n(M) = 25, n(P) = 20, n(M ∩ P) = 8.','n(M ∪ P) = 25 + 20 − 8 = 37.','So 37 students offer Maths or Physics or both.']},
+{topic:'Logarithms',q:'Evaluate log₁₀ 1000.',
+ options:['3','10','100','30'],answer:0,
+ explanation:'log₁₀ 1000 asks: "10 raised to what power gives 1000?"',
+ steps:['1000 = 10 × 10 × 10 = 10³.','Therefore log₁₀ 1000 = 3.']},
+{topic:'Logarithms',q:'Solve for x: 2ˣ = 32.',
+ options:['5','4','6','16'],answer:0,
+ explanation:'Express both sides with the same base, then equate the powers.',
+ steps:['32 = 2 × 2 × 2 × 2 × 2 = 2⁵.','So 2ˣ = 2⁵.','Equate the powers: x = 5.']},
+{topic:'Logarithms',q:'Evaluate log₂ 8 + log₃ 9.',
+ options:['5','6','4','12'],answer:0,
+ explanation:'Evaluate each logarithm separately, then add.',
+ steps:['8 = 2³, so log₂ 8 = 3.','9 = 3², so log₃ 9 = 2.','Sum = 3 + 2 = 5.']},
+{topic:'Functions',q:'If f(x) = 2x + 3, find f(4).',
+ options:['11','14','7','24'],answer:0,
+ explanation:'Substitute x = 4 into the function.',
+ steps:['f(4) = 2(4) + 3.','= 8 + 3 = 11.']},
+{topic:'Functions',q:'If f(x) = x² − 1, find f(−3).',
+ options:['8','−8','10','6'],answer:0,
+ explanation:'Substitute x = −3, being careful with the square of a negative number.',
+ steps:['f(−3) = (−3)² − 1.','(−3)² = (−3)(−3) = 9.','f(−3) = 9 − 1 = 8.']},
+{topic:'Limits',q:'Find lim (x→2) of (x² − 4)/(x − 2).',
+ options:['4','0','2','undefined'],answer:0,
+ explanation:'Direct substitution gives 0/0, so factorise the numerator first.',
+ steps:['x² − 4 = (x − 2)(x + 2) [difference of two squares].','So the expression = (x − 2)(x + 2)/(x − 2) = x + 2, for x ≠ 2.','Now substitute x = 2: 2 + 2 = 4.']},
+{topic:'Limits',q:'Find lim (x→0) of sin x / x.',
+ options:['1','0','∞','undefined'],answer:0,
+ explanation:'This is a famous standard limit used constantly in calculus.',
+ steps:['As x approaches 0, sin x behaves almost exactly like x.','Formally, lim (x→0) sin x / x = 1.','(In radians — always assume radians in MTH 101.)']},
+{topic:'Differentiation',q:'Differentiate y = 3x² with respect to x.',
+ options:['6x','3x','x³','9x'],answer:0,
+ explanation:'Apply the power rule: d/dx (axⁿ) = a·n·xⁿ⁻¹.',
+ steps:['Here a = 3 and n = 2.','d/dx (3x²) = 3 × 2 × x²⁻¹ = 6x.']},
+{topic:'Differentiation',q:'If y = x³ + 2x, find dy/dx at x = 1.',
+ options:['5','3','1','4'],answer:0,
+ explanation:'Differentiate term by term, then substitute x = 1.',
+ steps:['d/dx (x³) = 3x².','d/dx (2x) = 2.','So dy/dx = 3x² + 2.','At x = 1: 3(1)² + 2 = 5.']},
+{topic:'Differentiation',q:'Differentiate y = sin x with respect to x.',
+ options:['cos x','−cos x','−sin x','tan x'],answer:0,
+ explanation:'This is a core standard derivative you must memorise.',
+ steps:['Standard result: d/dx (sin x) = cos x.','(Its partner: d/dx (cos x) = −sin x.)']},
+{topic:'Integration',q:'Evaluate ∫ 2x dx.',
+ options:['x² + C','2x² + C','2 + C','x²/2 + C'],answer:0,
+ explanation:'Reverse the power rule: ∫ axⁿ dx = a·xⁿ⁺¹/(n+1) + C.',
+ steps:['∫ 2x dx = 2 × x¹⁺¹/(1+1) + C.','= 2 × x²/2 + C = x² + C.','Never forget the constant of integration C!']},
+{topic:'Trigonometry',q:'Simplify sin²θ + cos²θ.',
+ options:['1','0','tan²θ','2'],answer:0,
+ explanation:'This is the fundamental Pythagorean identity.',
+ steps:['From a right triangle or the unit circle: sin²θ + cos²θ = 1 for every angle θ.','It comes from Pythagoras: (opposite)² + (adjacent)² = (hypotenuse)².']},
+{topic:'Sequences',q:'Find the 10th term of the arithmetic progression 3, 7, 11, ...',
+ options:['39','43','36','40'],answer:0,
+ explanation:'For an AP: Tₙ = a + (n − 1)d.',
+ steps:['First term a = 3; common difference d = 7 − 3 = 4.','T₁₀ = a + 9d = 3 + 9(4) = 3 + 36 = 39.']},
+{topic:'Quadratics',q:'Find the roots of x² − 5x + 6 = 0.',
+ options:['2 and 3','−2 and −3','1 and 6','−1 and −6'],answer:0,
+ explanation:'Factorise by finding two numbers that multiply to +6 and add to −5.',
+ steps:['We need two numbers with product 6 and sum −5... try −2 and −3.','x² − 5x + 6 = (x − 2)(x − 3) = 0.','So x − 2 = 0 or x − 3 = 0, giving x = 2 or x = 3.']}
+]};
+
+function defaultCourses(){const c=load(LS_COURSES,{});return {mth101:MTH101,...c};}
+function allCourses(){return defaultCourses();}
+function isCustom(id){return id!=='mth101';}
+
+/* ================= ROUTER ================= */
+const SCREENS=['home','setup','exam','result','review','ai','addCourse'];
+let cur='home';
+function go(s){cur=s;SCREENS.forEach(x=>document.getElementById('screen-'+x).classList.toggle('hidden',x!==s));
+  if(s==='home')renderHome(); if(s==='addCourse')renderAddCourse(); if(s==='ai')enterAI(); window.scrollTo(0,0);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');
+  clearTimeout(t._x);t._x=setTimeout(()=>t.classList.add('hidden'),2600);}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const cs=allCourses(),hist=load(LS_HIST,{}),g=document.getElementById('courseGrid');g.innerHTML='';
+  Object.values(cs).forEach(c=>{
+    const h=(hist[c.id]||[]);const last=h.length?h[h.length-1]:null;
+    const el=document.createElement('div');el.className='course-card';
+    el.innerHTML=(isCustom(c.id)?`<button class="del-btn" onclick="event.stopPropagation();delCourse('${c.id}')">Delete</button>`:'')+
+      `<span class="course-code">${c.code}</span><h3>${c.title}</h3><p>${c.desc||''}</p>
+      <div class="course-meta"><span>📄 ${c.questions.length} questions</span><span>⏱ ${c.mins} min</span>${last?`<span>🎯 Best: ${Math.max(...h.map(x=>x.pct))}%</span>`:''}</div>
+      ${last?`<div class="last-score">Last score: ${last.pct}% · ${last.mode}</div>`:'<div class="last-score" style="color:var(--mut);font-weight:400">Not attempted yet</div>'}`;
+    el.onclick=()=>openSetup(c.id);g.appendChild(el);});
+  const add=document.createElement('div');add.className='course-card add-card';add.textContent='＋ Add a new course';
+  add.onclick=()=>go('addCourse');g.appendChild(add);
+}
+function delCourse(id){if(!confirm('Delete this custom course and all its questions?'))return;
+  const c=load(LS_COURSES,{});delete c[id];save(LS_COURSES,c);localStorage.removeItem('prepcbt_session_v1_'+id);renderHome();toast('Course deleted');}
+
+/* ================= SETUP ================= */
+let selCourse=null,selMode='timed';
+function openSetup(id){selCourse=id;selMode='timed';pickMode('timed');
+  const c=allCourses()[id];
+  document.getElementById('setupTitle').textContent=c.code+' — '+c.title;
+  document.getElementById('setupSub').textContent=`${c.questions.length} questions · ${c.mins} minutes (timed mode) · keyboard shortcuts enabled`;
+  go('setup');
+  const sess=load('prepcbt_session_v1_'+id,null);
+  if(sess&&sess.answers){if(confirm('You have an unfinished test saved for '+c.code+'. Resume where you stopped?')){resumeSession(sess);return;}}}
+function pickMode(m){selMode=m;
+  document.getElementById('modeTimed').classList.toggle('sel',m==='timed');
+  document.getElementById('modePractice').classList.toggle('sel',m==='practice');}
+
+/* ================= EXAM ENGINE ================= */
+let EX=null, timerInt=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startExam(){
+  const c=allCourses()[selCourse];
+  const qs=shuffle(c.questions.map((q,i)=>({...q,orig:i}))).map(q=>{
+    const order=shuffle([0,1,2,3]);
+    return {...q,opts:order.map(o=>q.options[o]),correct:order.indexOf(q.answer)};});
+  EX={course:c.id,mode:selMode,qs,answers:Array(qs.length).fill(null),flags:Array(qs.length).fill(false),cur:0,
+      total:selMode==='timed'?c.mins*60:null,left:selMode==='timed'?c.mins*60:null,checked:Array(qs.length).fill(false),start:Date.now()};
+  launchExam();}
+function resumeSession(s){const c=allCourses()[s.course];
+  if(!c){localStorage.removeItem('prepcbt_session_v1_'+s.course);go('home');return;}
+  EX={...s,total:s.mode==='timed'?c.mins*60:null};launchExam();}
+function launchExam(){
+  document.getElementById('examCourseName').textContent=EX.mode==='timed'?'CBT Exam':'Practice Session';
+  document.getElementById('examModeLbl').textContent=allCourses()[EX.course].code+' · '+allCourses()[EX.course].title+' · '+EX.qs.length+' questions';
+  go('exam');renderQ();clearInterval(timerInt);
+  const tb=document.getElementById('timerBox');
+  if(EX.mode==='timed'){tick();timerInt=setInterval(tick,1000);tb.classList.remove('hidden');}
+  else{tb.classList.add('hidden');}}
+function tick(){if(!EX||cur!=='exam')return;EX.left--;
+  const m=String(Math.floor(EX.left/60)).padStart(2,'0'),s=String(EX.left%60).padStart(2,'0');
+  const tb=document.getElementById('timerBox');tb.textContent=m+':'+s;
+  tb.classList.toggle('low',EX.left<=60);
+  if(EX.left<=0){clearInterval(timerInt);toast("Time's up! Submitting...");setTimeout(submitExam,800);return;}
+  persist();}
+function persist(){if(EX)save('prepcbt_session_v1_'+EX.course,{...EX});}
+function renderQ(){
+  const q=EX.qs[EX.cur];
+  document.getElementById('qCounter').textContent=`Question ${EX.cur+1} of ${EX.qs.length} — ${q.topic}`;
+  document.getElementById('qText').textContent=q.q;
+  const ob=document.getElementById('optBox');ob.innerHTML='';
+  const keys=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{const d=document.createElement('div');d.className='opt';
+    if(EX.answers[EX.cur]===i)d.classList.add('sel');
+    if(EX.mode==='practice'&&EX.checked[EX.cur]){if(i===q.correct)d.classList.add('correct');else if(EX.answers[EX.cur]===i)d.classList.add('wrong');}
+    d.innerHTML=`<span class="key">${keys[i]}</span><span>${o}</span>`;
+    d.onclick=()=>pickOpt(i);ob.appendChild(d);});
+  const eb=document.getElementById('explainBox');
+  if(EX.mode==='practice'&&EX.checked[EX.cur]){
+    const ok=EX.answers[EX.cur]===q.correct;
+    eb.classList.remove('hidden');
+    eb.innerHTML=`<b>${ok?'✅ Correct!':'❌ Wrong.'}</b> Correct answer: <b>${keys[q.correct]}. ${q.opts[q.correct]}</b><br>${q.explanation||''}
+      ${q.steps&&q.steps.length?'<ol>'+q.steps.map(s=>`<li>${s}</li>`).join('')+'</ol>':''}`;
+  }else eb.classList.add('hidden');
+  document.getElementById('nextBtn').textContent=EX.cur===EX.qs.length-1?'Finish / Submit':'Next';
+  document.getElementById('flagBtn').textContent=EX.flags[EX.cur]?'⚑ Flagged':'Flag question';
+  renderPalette();persist();}
+function renderPalette(){const p=document.getElementById('palette');p.innerHTML='';
+  EX.qs.forEach((q,i)=>{const b=document.createElement('button');b.className='pal';
+    if(EX.answers[i]!==null)b.classList.add('ans');if(i===EX.cur)b.classList.add('cur');if(EX.flags[i])b.classList.add('flag');
+    b.textContent=i+1;b.onclick=()=>{EX.cur=i;renderQ();};p.appendChild(b);});}
+function pickOpt(i){
+  if(EX.mode==='practice'&&EX.checked[EX.cur])return;
+  EX.answers[EX.cur]=i;
+  if(EX.mode==='practice'){EX.checked[EX.cur]=true;renderQ();return;}
+  if(EX.cur<EX.qs.length-1)setTimeout(()=>{EX.cur++;renderQ();},220);else renderQ();}
+function navQ(d){const n=EX.cur+d;if(n<0||n>=EX.qs.length){if(d>0)confirmSubmit();return;}EX.cur=n;renderQ();}
+function jumpQ(i){EX.cur=i;renderQ();}
+function toggleFlag(){EX.flags[EX.cur]=!EX.flags[EX.cur];renderQ();}
+function quitExam(){persist();clearInterval(timerInt);toast('Progress saved. Resume anytime.');go('home');}
+function confirmSubmit(){
+  const un=EX.answers.filter(a=>a===null).length;
+  if(un>0&&!confirm(`You still have ${un} unanswered question(s). Submit anyway?`))return;
+  submitExam();}
+function submitExam(){
+  clearInterval(timerInt);
+  const keys=['A','B','C','D'];let correct=0;
+  const topics={};
+  EX.qs.forEach((q,i)=>{const ok=EX.answers[i]===q.correct;if(ok)correct++;
+    (topics[q.topic]=topics[q.topic]||{n:0,c:0}).n++;if(ok)topics[q.topic].c++;});
+  const pct=Math.round(correct/EX.qs.length*100);
+  const used=EX.mode==='timed'?EX.total-EX.left:Math.round((Date.now()-EX.start)/1000);
+  const res={pct,correct,total:EX.qs.length,mode:EX.mode,when:Date.now(),used,
+    detail:EX.qs.map((q,i)=>({topic:q.topic,q:q.q,opts:q.opts,yours:EX.answers[i],correct:q.correct,
+      explanation:q.explanation,steps:q.steps}))};
+  const hist=load(LS_HIST,{});(hist[EX.course]=hist[EX.course]||[]).push(res);save(LS_HIST,hist);
+  save(LS_LAST,res);localStorage.removeItem('prepcbt_session_v1_'+EX.course);
+  renderResult(res);go('result');}
+function fmtTime(s){return Math.floor(s/60)+'m '+(s%60)+'s';}
+function renderResult(r){
+  document.getElementById('scorePct').textContent=r.pct+'%';
+  document.getElementById('scoreFrac').textContent=r.correct+' / '+r.total+' correct';
+  const grade=r.pct>=70?'Excellent — A range 🏆':r.pct>=60?'Very good — B range 👍':r.pct>=50?'Credit — C range':r.pct>=45?'Pass — D range ⚠️':'Below pass — keep practising 💪';
+  document.getElementById('gradeLbl').textContent=grade;
+  document.getElementById('resultSub').textContent=(r.mode==='timed'?'Timed exam':'Practice session')+' · finished in '+fmtTime(r.used);
+  const topics={};r.detail.forEach(d=>{(topics[d.topic]=topics[d.topic]||{n:0,c:0}).n++;if(d.yours===d.correct)topics[d.topic].c++;});
+  const tb=document.getElementById('topicBars');tb.innerHTML='<b style="font-size:.9rem">Topic breakdown</b><div style="height:10px"></div>';
+  Object.entries(topics).forEach(([t,v])=>{const p=Math.round(v.c/v.n*100);
+    const col=p>=70?'var(--green)':p>=50?'var(--amber)':'var(--red)';
+    tb.innerHTML+=`<div class="topic-bar"><div class="lbl"><span>${t}</span><span>${v.c}/${v.n} (${p}%)</span></div>
+      <div class="track"><div class="fill" style="width:${p}%;background:${col}"></div></div></div>`;});}
+function retake(){const c=allCourses()[EX?EX.course:selCourse]||allCourses()[load(LS_LAST,{}).course];if(c)openSetup(c.id);}
+function openReview(){
+  const r=load(LS_LAST,null);if(!r)return;const keys=['A','B','C','D'];
+  const rl=document.getElementById('reviewList');rl.innerHTML='';
+  r.detail.forEach((d,i)=>{const ok=d.yours===d.correct;
+    const el=document.createElement('div');el.className='review-item';
+    el.innerHTML=`<span class="st ${d.yours===null?'skip':ok?'ok':'bad'}">${d.yours===null?'SKIPPED':ok?'CORRECT':'WRONG'}</span>
+      <b style="margin-left:8px">Q${i+1}</b> <span style="font-size:.75rem;color:var(--mut)">· ${d.topic}</span>
+      <div style="margin:8px 0">${d.q}</div>
+      <div style="font-size:.87rem">${d.opts.map((o,j)=>`<div>${keys[j]}. ${o} ${j===d.correct?'✅':j===d.yours?'❌ (your answer)':''}</div>`).join('')}</div>
+      <div class="explain-box"><b>Solution.</b> ${d.explanation||''}${d.steps&&d.steps.length?'<ol>'+d.steps.map(s=>`<li>${s}</li>`).join('')+'</ol>':''}</div>`;
+    rl.appendChild(el);});
+  go('review');}
+</script>
+
+<script>
+/* ================= AI QUESTION GENERATORS ================= */
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function numDistractors(c){const s=new Set([c]);let g=0;
+  while(s.size<4&&g<200){g++;const w=pick([c+1,c-1,c+2,c-2,c*2,Math.abs(c-2),c+3,c-3,Math.round(c/2)]);if(Number.isFinite(w)&&w!==c)s.add(w);}
+  while(s.size<4)s.add(c+s.size*7+1);
+  return shuffle([...s]).map(String);}
+function exprDistractors(correct,wrongs){const all=shuffle([correct,...wrongs.filter(w=>w!==correct)]).slice(0,4);
+  while(all.length<4)all.push(correct+' + C');return all;}
+function mkQ(topic,q,correct,wrongs,explanation,steps){
+  const opts=typeof correct==='number'?numDistractors(correct):exprDistractors(correct,wrongs);
+  const answer=opts.indexOf(String(correct));
+  return {topic,q,options:opts,answer,explanation,steps};}
+const GENS={
+ sets(){const u=[1,2,3,4,5,6,7,8];const A=shuffle([...u]).slice(0,ri(3,5)).sort((a,b)=>a-b);
+   const B=shuffle([...u]).slice(0,ri(3,5)).sort((a,b)=>a-b);const inter=A.filter(x=>B.includes(x));
+   const fmt=s=>'{'+s.join(', ')+'}';const correct=fmt(inter);
+   const union=[...new Set([...A,...B])].sort((a,b)=>a-b);
+   const cand=[fmt(A),fmt(B),fmt(union),fmt(A.filter(x=>!B.includes(x))),'{}']
+     .filter((v,i,a)=>a.indexOf(v)===i&&v!==correct);
+   return mkQ('Sets',`If A = ${fmt(A)} and B = ${fmt(B)}, find A ∩ B.`,correct,cand.slice(0,3),
+     'A ∩ B contains only the elements found in BOTH sets.',
+     ['Write out the elements of A: '+fmt(A),'Write out the elements of B: '+fmt(B),'Keep only elements appearing in both: '+fmt(inter),'Therefore A ∩ B = '+fmt(inter)+'.']);},
+ logarithms(){const b=pick([2,3,5,10]),n=ri(2,4),v=b**n;
+   return mkQ('Logarithms',`Evaluate log base ${b} of ${v}.`,n,[n+1,n-1,n+2],
+     `log base ${b} of ${v} asks: "${b} raised to what power gives ${v}?"`,
+     [`${v} = ${b}^${n}`,`Therefore log base ${b} of ${v} = ${n}.`]);},
+ functions(){const a=ri(2,6),b=ri(1,9),x=ri(2,7);
+   return mkQ('Functions',`If f(x) = ${a}x + ${b}, find f(${x}).`,a*x+b,[a*x+b+1,a*x+b-1,a*x-b],
+     'Substitute the given value into the function.',
+     [`f(${x}) = ${a}(${x}) + ${b}`,`= ${a*x} + ${b} = ${a*x+b}.`]);},
+ limits(){const c=ri(2,6);
+   return mkQ('Limits',`Find lim (x→${c}) of (x² − ${c*c})/(x − ${c}).`,2*c,[c,0,c*c],
+     'Direct substitution gives 0/0, so factorise the difference of two squares.',
+     [`x² − ${c*c} = (x − ${c})(x + ${c})`,'Cancel the common factor (x − '+c+'): the expression reduces to x + '+c+'.',`Substitute x = ${c}: ${c} + ${c} = ${2*c}.`]);},
+ differentiation(){const a=ri(2,6),n=ri(2,4);
+   const pw=p=>({2:'x²',3:'x³',4:'x⁴',5:'x⁵'}[p]);const pw1=p=>({1:'x',2:'x²',3:'x³',4:'x⁴'}[p]);
+   const coef=a*n;
+   return mkQ('Differentiation',`Differentiate y = ${a}${pw(n)} with respect to x.`,(coef===1?'':coef)+pw1(n-1),
+     [(a)+pw1(n-1),a+pw(n),(coef===1?'':coef)+pw(n-1)],
+     'Power rule: d/dx (axⁿ) = a·n·xⁿ⁻¹.',
+     [`d/dx (${a}${pw(n)}) = ${a} × ${n} × x^${n}−1`,`= ${coef}${pw1(n-1)}.`]);},
+ integration(){const a=ri(2,5);
+   return mkQ('Integration',`Evaluate the integral of ${a}x dx.`,(a===2?'':'')+(a===2?'x²':a+'x²/2')+' + C',['x² + C',a+'x² + C',a+' + C'],
+     'Reverse the power rule: ∫ axⁿ dx = a·xⁿ⁺¹/(n+1) + C, and never drop the constant C.',
+     [`∫ ${a}x dx = ${a} × x²/2 + C`,a===2?'= x² + C.':`= ${a}x²/2 + C.`]);},
+ trigonometry(){return mkQ('Trigonometry',pick(['Simplify sin²θ + cos²θ.','Simplify cos²θ + sin²θ.']),'1',['0','tan²θ','2'],
+     'This is the fundamental Pythagorean identity — it holds for every angle.',
+     ['From the unit circle (or Pythagoras in a right triangle):','opposite² + adjacent² = hypotenuse², which divided through gives sin²θ + cos²θ = 1.']);},
+ sequences(){const a=ri(2,9),d=ri(2,6),n=ri(6,12),t=a+(n-1)*d;
+   return mkQ('Sequences',`Find the ${n}th term of the arithmetic progression ${a}, ${a+d}, ${a+2*d}, ...`,t,[t+d,t-d,a+n*d],
+     'For an AP: Tₙ = a + (n − 1)d.',
+     [`a = ${a}, d = ${a+d} − ${a} = ${d}.`,`T${n} = a + (${n} − 1)d = ${a} + ${n-1}×${d} = ${a}+${(n-1)*d} = ${t}.`]);},
+ quadratics(){const r1=ri(1,7),r2=ri(1,7);const s=r1+r2,p=r1*r2;
+   return mkQ('Quadratics',`Find the roots of x² − ${s}x + ${p} = 0.`,`${r1} and ${r2}`,[`−${r1} and −${r2}`,`${p} and 1`,`${s} and 0`],
+     'Find two numbers that multiply to '+p+' and add to −'+s+'.',
+     [`Check: ${r1} × ${r2} = ${p} and ${r1} + ${r2} = ${s}.`,'Factorise: (x − '+r1+')(x − '+r2+') = 0.','So x = '+r1+' or x = '+r2+'.']);}
+};
+function genForTopic(topic){
+  const t=(topic||'').toLowerCase();
+  for(const k of Object.keys(GENS))if(t.includes(k.replace('ation','ation'))||t.includes(k)||k.includes(t))return GENS[k]();
+  if(t.includes('log'))return GENS.logarithms();
+  if(t.includes('limit'))return GENS.limits();
+  if(t.includes('diff'))return GENS.differentiation();
+  if(t.includes('integ'))return GENS.integration();
+  if(t.includes('trig'))return GENS.trigonometry();
+  if(t.includes('ap')||t.includes('gp')||t.includes('seq'))return GENS.sequences();
+  if(t.includes('root')||t.includes('quad'))return GENS.quadratics();
+  if(t.includes('set'))return GENS.sets();
+  if(t.includes('func'))return GENS.functions();
+  return null;}
+
+/* ================= AI ASSISTANT ================= */
+let chatStarted=false;
+function enterAI(){
+  const r=load(LS_LAST,null);const body=document.getElementById('diagBody');
+  if(!r){body.innerHTML='<p style="font-size:.85rem;color:var(--mut)">No test taken yet on this device. Take any test and I will diagnose your weak topics automatically.</p>';}
+  else{
+    const topics={};r.detail.forEach(d=>{(topics[d.topic]=topics[d.topic]||{n:0,c:0}).n++;if(d.yours===d.correct)topics[d.topic].c++;});
+    const weak=Object.entries(topics).map(([t,v])=>[t,Math.round(v.c/v.n*100)]).filter(([t,p])=>p<70).sort((a,b)=>a[1]-b[1]);
+    let html=`<p style="font-size:.83rem;margin:6px 0 10px">Last test: <b>${r.pct}%</b>. ${weak.length?'Focus here:':'No weak topics — everything at 70%+! 🎉'}</p>`;
+    weak.forEach(([t,p])=>{html+=`<div class="topic-bar"><div class="lbl"><span>${t}</span><span>${p}%</span></div>
+      <div class="track"><div class="fill" style="width:${p}%;background:var(--red)"></div></div>
+      <button class="chip" style="margin-top:5px" onclick="chipCmd('practice ${t.toLowerCase()}')">Practice ${t}</button></div>`;});
+    body.innerHTML=html;}
+  const chips=document.getElementById('chipRow');chips.innerHTML='';
+  const defaults=['Explain my worst question','Practice my weakest topic','Summary of my performance','Give me study tips','What can you do?'];
+  defaults.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>chipCmd(c);chips.appendChild(b);});
+  if(!chatStarted){chatStarted=true;aiSay("👋 Hi! I'm PrepAI, your study coach.\n\nI can:\n• Explain any question from your last test — try \"explain question 3\"\n• Generate fresh practice questions — try \"practice limits\"\n• Diagnose weak topics and give study tips\n\nWhat would you like to do?");}
+}
+function chipCmd(c){document.getElementById('chatInput').value=c;sendChat();}
+function aiSay(t){const log=document.getElementById('chatLog');const d=document.createElement('div');d.className='msg ai';d.innerHTML=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function userSay(t){const log=document.getElementById('chatLog');const d=document.createElement('div');d.className='msg me';d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function sendChat(){const inp=document.getElementById('chatInput');const t=inp.value.trim();if(!t)return;inp.value='';userSay(t);setTimeout(()=>aiReply(t),350);}
+function aiReply(t){
+  const r=load(LS_LAST,null);const low=t.toLowerCase();
+  let m=low.match(/explain\s+(?:question\s+|q)?\s*(\d+)/);
+  if(m&&r){const i=parseInt(m[1])-1;const d=r.detail[i];
+    if(!d)return aiSay('Question '+m[1]+" wasn't in your last test.");
+    const keys=['A','B','C','D'];
+    return aiSay(`<b>Question ${m[1]} (${d.topic}).</b><br>${d.q}<br><br>✅ Correct answer: <b>${keys[d.correct]}. ${d.opts[d.correct]}</b><br>${d.explanation||''}${d.steps&&d.steps.length?'<ol>'+d.steps.map(s=>`<li>${s}</li>`).join('')+'</ol>':''}<br><i>Want more like this? Type "practice ${d.topic.toLowerCase()}"</i>`);}
+  m=low.match(/practice\s+(.+)/);
+  if(m){const topic=m[1].trim();const g=genForTopic(topic);
+    if(!g)return aiSay("I can generate practice questions for these topics: Sets, Logarithms, Functions, Limits, Differentiation, Integration, Trigonometry, Sequences, Quadratics. (Other courses: use the full solutions in Review Answers.)");
+    aiSay(`Here's a practice question on <b>${g.topic}</b> — answer it and I'll mark it instantly:`);
+    return aiAsk(g,1);}
+  if(low.includes('weakest')||low.includes('weak')){
+    if(!r)return aiSay('Take a test first so I have data to diagnose.');
+    const topics={};r.detail.forEach(d=>{(topics[d.topic]=topics[d.topic]||{n:0,c:0}).n++;if(d.yours===d.correct)topics[d.topic].c++;});
+    const weak=Object.entries(topics).map(([k,v])=>[k,Math.round(v.c/v.n*100)]).sort((a,b)=>a[1]-b[1])[0];
+    const g=genForTopic(weak[0]);
+    if(g){aiSay(`Your weakest area is <b>${weak[0]}</b> (${weak[1]}%). Here's a question on it:`);return aiAsk(g,1);}
+    return aiSay('Your weakest area is '+weak[0]+' ('+weak[1]+'%). Open Review Answers to study those solutions, or retake the test.');}
+  if(low.includes('summary')||low.includes('performance')||low.includes('diagnos')){
+    if(!r)return aiSay('Take a test first — then I will break down your performance by topic.');
+    const topics={};r.detail.forEach(d=>{(topics[d.topic]=topics[d.topic]||{n:0,c:0}).n++;if(d.yours===d.correct)topics[d.topic].c++;});
+    let s=`<b>Your last test:</b> ${r.correct}/${r.total} (${r.pct}%) in ${fmtTime(r.used)}.<br><br>`;
+    Object.entries(topics).forEach(([k,v])=>{const p=Math.round(v.c/v.n*100);s+=`${p>=70?'🟢':p>=50?'🟠':'🔴'} <b>${k}:</b> ${v.c}/${v.n} (${p}%)<br>`;});
+    const worst=Object.entries(topics).map(([k,v])=>[k,Math.round(v.c/v.n*100)]).sort((a,b)=>a[1]-b[1])[0];
+    s+=`<br>Priority: revise <b>${worst[0]}</b> — type "practice ${worst[0].toLowerCase()}" and I'll drill you.`;
+    return aiSay(s);}
+  if(low.includes('tip')||low.includes('improve')||low.includes('advice')){
+    return aiSay(`<b>Study tips that actually work:</b><br>1. Spaced repetition — retake each course 2–3 days apart, not all in one day.<br>2. For calculation courses: never read a solution without redoing the working yourself with pen and paper.<br>3. Use Practice Mode for learning new topics, Timed Mode only when you're exam-ready.<br>4. After every test, fix your ONE weakest topic before touching anything else.<br>5. In the exam: answer easy questions first, flag hard ones, never leave blanks — there's no negative marking.`);}
+  if(low.includes('what can')||low.includes('help')||low.includes('command')){
+    return aiSay(`<b>Things you can ask me:</b><br>• "explain question 3" — full working of any question from your last test<br>• "practice limits" / "practice sets" / "practice trigonometry" — fresh questions with instant marking<br>• "practice my weakest topic" — targeted at your diagnosis<br>• "summary" — performance breakdown<br>• "tips" — study strategy advice`);}
+  if(low.includes('hello')||low.includes('hi'))return aiSay('Hello! 👋 Type "summary" to see how your last test went, or "practice" + a topic to drill questions.');
+  if(low.includes('jamb')||low.includes('waec'))return aiSay('This build is for your university courses (MTH 101 etc.), but the CBT engine works exactly like JAMB/WAEC CBT — timed mode, palette, auto-submit. The skills transfer directly. 💪');
+  const g=genForTopic(low);
+  if(g)return aiAsk(g,1);
+  aiSay("Hmm, I didn't catch that. Try:\n• \"explain question 2\"\n• \"practice logarithms\"\n• \"summary\"\n• \"tips\"");
+}
+function aiAsk(g,count){
+  const log=document.getElementById('chatLog');const wrap=document.createElement('div');wrap.className='msg ai';wrap.style.maxWidth='100%';wrap.style.width='94%';
+  const keys=['A','B','C','D'];
+  wrap.innerHTML=`<div class="practice-q"><b>Practice Q${count} · ${g.topic}</b><div style="margin:8px 0">${g.q}</div>
+    <div class="opts" style="display:flex;flex-direction:column;gap:6px">${g.options.map((o,i)=>`<button class="btn btn-gray" data-i="${i}" style="text-align:left">${keys[i]}. ${o}</button>`).join('')}</div>
+    <div class="fb"></div></div>`;
+  log.appendChild(wrap);log.scrollTop=log.scrollHeight;
+  wrap.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;const fb=wrap.querySelector('.fb');
+    wrap.querySelectorAll('button[data-i]').forEach(x=>x.disabled=true);
+    const ok=i===g.answer;
+    fb.innerHTML=`<div style="margin-top:10px" class="explain-box"><b>${ok?'✅ Correct!':'❌ Not quite.'}</b> Correct answer: <b>${keys[g.answer]}. ${g.options[g.answer]}</b><br>${g.explanation}${g.steps&&g.steps.length?'<ol>'+g.steps.map(s=>`<li>${s}</li>`).join('')+'</ol>':''}</div>
+      <button class="chip" style="margin-top:8px">Another one on ${g.topic}</button>`;
+    fb.querySelector('.chip').onclick=()=>aiAsk(genForTopic(g.topic),count+1);
+    log.scrollTop=log.scrollHeight;});
+}
+
+/* ================= ADD COURSE ================= */
+function renderAddCourse(){
+  const sel=document.getElementById('appendTo');sel.innerHTML='<option value="">— Create new course —</option>';
+  Object.values(load(LS_COURSES,{})).forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent='Append: '+c.code+' — '+c.title;sel.appendChild(o);});
+  const ml=document.getElementById('manageList');ml.innerHTML='';
+  Object.values(allCourses()).forEach(c=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem';
+    row.innerHTML=`<span><b>${c.code}</b> — ${c.title} <span style="color:var(--mut)">(${c.questions.length} questions${isCustom(c.id)?'':' · built-in'})</span></span>`;
+    const bx=document.createElement('span');
+    const exp=document.createElement('button');exp.className='btn btn-outline';exp.style.cssText='padding:4px 10px;font-size:.75rem';exp.textContent='Export JSON';
+    exp.onclick=()=>{const blob=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=c.code.replace(/\s+/g,'_')+'.json';a.click();};
+    bx.appendChild(exp);row.appendChild(bx);ml.appendChild(row);});
+  if(!document.getElementById('qRows').children.length)addQRow();}
+function addQRow(){const rows=document.getElementById('qRows');const n=rows.children.length+1;
+  const d=document.createElement('div');d.className='qrow';
+  d.innerHTML=`<div class="qrow-head"><span>Question ${n}</span><button class="btn btn-red" style="padding:3px 10px;font-size:.75rem" onclick="this.parentElement.parentElement.remove()">Remove</button></div>
+   <div class="field"><label>Question text</label><textarea class="f-q" placeholder="e.g. Differentiate y = 3x² with respect to x."></textarea></div>
+   <div class="two-col">
+     <div class="field"><label>Option A</label><input class="f-o0"></div>
+     <div class="field"><label>Option B</label><input class="f-o1"></div>
+     <div class="field"><label>Option C</label><input class="f-o2"></div>
+     <div class="field"><label>Option D</label><input class="f-o3"></div>
+   </div>
+   <div class="two-col">
+     <div class="field"><label>Correct answer</label><select class="f-a"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+     <div class="field"><label>Topic</label><input class="f-t" placeholder="e.g. Differentiation"></div>
+   </div>
+   <div class="field"><label>Explanation (why the answer is correct)</label><input class="f-e"></div>
+   <div class="field"><label>Solution steps (separate with ;)</label><input class="f-s" placeholder="Use the power rule; d/dx(3x²) = 6x"></div>`;
+  rows.appendChild(d);}
+function readQRows(){const out=[];let bad=0;
+  document.querySelectorAll('#qRows .qrow').forEach(r=>{
+    const q=r.querySelector('.f-q').value.trim();
+    const options=[0,1,2,3].map(i=>r.querySelector('.f-o'+i).value.trim());
+    if(!q||options.some(o=>!o)){bad++;return;}
+    out.push({q,options,answer:+r.querySelector('.f-a').value,topic:r.querySelector('.f-t').value.trim()||'General',
+      explanation:r.querySelector('.f-e').value.trim(),steps:r.querySelector('.f-s').value.split(';').map(s=>s.trim()).filter(Boolean)});});
+  return {out,bad};}
+function saveCourse(){
+  const appendTo=document.getElementById('appendTo').value;
+  const {out,bad}=readQRows();
+  if(bad)return toast('⚠️ '+bad+' question(s) missing text or options — fill or remove them');
+  if(!out.length)return toast('Add at least one complete question');
+  const courses=load(LS_COURSES,{});
+  if(appendTo&&courses[appendTo]){courses[appendTo].questions.push(...out);save(LS_COURSES,courses);
+    toast('✅ Added '+out.length+' questions to '+courses[appendTo].code);document.getElementById('qRows').innerHTML='';renderAddCourse();return;}
+  const code=document.getElementById('cCode').value.trim(),title=document.getElementById('cTitle').value.trim();
+  if(!code||!title)return toast('Enter the course code and title');
+  const mins=Math.max(1,parseInt(document.getElementById('cMins').value)||30);
+  const id=code.toLowerCase().replace(/[^a-z0-9]+/g,'')||('course'+Date.now());
+  if(id==='mth101'||courses[id])return toast('Course code already exists — pick another (or use "append to existing")');
+  courses[id]={id,code:code.toUpperCase(),title,mins,desc:document.getElementById('cDesc').value.trim(),questions:out};
+  save(LS_COURSES,courses);
+  toast('✅ '+code.toUpperCase()+' created with '+out.length+' questions!');
+  ['cCode','cTitle','cDesc'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('qRows').innerHTML='';renderAddCourse();}
+function importJSON(){
+  const raw=document.getElementById('jsonImport').value.trim();if(!raw)return toast('Paste JSON first');
+  let data;try{data=JSON.parse(raw);}catch(e){return toast('Invalid JSON: '+e.message);}
+  const courses=load(LS_COURSES,{});const appendTo=document.getElementById('appendTo').value;
+  const normQ=q=>({q:String(q.q),options:q.options.map(String),answer:+q.answer,topic:q.topic||'General',
+    explanation:q.explanation||'',steps:Array.isArray(q.steps)?q.steps.map(String):(q.steps?String(q.steps).split(';').map(s=>s.trim()).filter(Boolean):[])});
+  try{
+    if(Array.isArray(data)){const qs=data.map(normQ);
+      if(appendTo&&courses[appendTo]){courses[appendTo].questions.push(...qs);save(LS_COURSES,courses);toast('✅ Imported '+qs.length+' questions into '+courses[appendTo].code);}
+      else toast('Select an existing course in "append to" first when importing a bare question array');}
+    else if(data.questions){const qs=data.questions.map(normQ);
+      const code=data.code||'NEW 101';const id=code.toLowerCase().replace(/[^a-z0-9]+/g,'');
+      if(id==='mth101'||courses[id])return toast('Course code already exists');
+      courses[id]={id,code:code.toUpperCase(),title:data.title||'New Course',mins:data.mins||30,desc:data.desc||'',questions:qs};
+      save(LS_COURSES,courses);toast('✅ Imported course '+code.toUpperCase()+' with '+qs.length+' questions');}
+    else toast('JSON must be a question array or an object with a "questions" field');
+    document.getElementById('jsonImport').value='';renderAddCourse();
+  }catch(e){toast('Import failed: '+e.message);}}
+function dlSample(){const sample=[{topic:'Mechanics',q:'A car accelerates from rest at 2 m/s² for 5 s. Find its final velocity.',
+ options:['10 m/s','5 m/s','2.5 m/s','25 m/s'],answer:0,explanation:'Use v = u + at.',
+ steps:['u = 0 (starts from rest), a = 2 m/s², t = 5 s.','v = u + at = 0 + 2 × 5 = 10 m/s.']},
+ {topic:'Mechanics',q:'Convert 72 km/h to m/s.',options:['20 m/s','7.2 m/s','200 m/s','2 m/s'],answer:0,
+ explanation:'1 km/h = 1000 m / 3600 s = 5/18 m/s.',steps:['72 × 5/18 = 20 m/s.']}];
+ const blob=new Blob([JSON.stringify(sample,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sample_questions.json';a.click();}
+
+/* ================= KEYBOARD SHORTCUTS ================= */
+document.addEventListener('keydown',e=>{
+  if(cur!=='exam'||!EX)return;
+  const tag=(document.activeElement||{}).tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;
+  const k=e.key.toLowerCase();const keys=['a','b','c','d'];
+  if(keys.includes(k)&&EX.mode==='timed'){pickOpt(keys.indexOf(k));e.preventDefault();}
+  else if(k==='n')navQ(1);else if(k==='p')navQ(-1);
+  else if(k==='f')toggleFlag();else if(k==='s')confirmSubmit();});
+
+go('home');
+</script>
+</body>
+</html>
